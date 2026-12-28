@@ -14,3 +14,8 @@
 
     - name: Point apt at a package cache when one is declared
       ansible.builtin.include_tasks: ../resources/tasks/apt_proxy.yml
+
+    # The image has no package lists, and the check run does not fetch them.
+    - name: Fetch the package lists
+      ansible.builtin.apt:
+        update_cache: true
