@@ -1,0 +1,76 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Load the role defaults
+      ansible.builtin.include_vars:
+        file: ../../roles/audiobookshelf/defaults/main.yml
+
+    - name: Read the installed package version
+      ansible.builtin.command:
+        argv: [dpkg-query, -W, "-f=${Version}", audiobookshelf]
+      register: installed
+      changed_when: false
+      failed_when: installed.stdout != audiobookshelf_version
+
+    - name: Read the media group
+      ansible.builtin.getent:
+        database: group
+        key: media
+
+    - name: Read the library folders and the local config folder
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ audiobookshelf_media_dir }}/audiobooks"
+        - "{{ audiobookshelf_media_dir }}/podcasts"
+        - "{{ audiobookshelf_config_dir }}/absdatabase.sqlite"
+      register: paths
+
+    - name: Log in as the first user
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/login"
+        method: POST
+        body_format: json
+        body:
+          username: "{{ audiobookshelf_root_username }}"
+          password: molecule-only
+      register: login
+
+    - name: Read the libraries
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/api/libraries"
+        headers:
+          Authorization: "Bearer {{ login.json.user.accessToken }}"
+      register: libraries
+
+    - name: Assert the group, the folders, the database place and the libraries
+      ansible.builtin.assert:
+        that:
+          - getent_group['media'][1] == '13000'
+          - "'audiobookshelf' in getent_group['media'][2].split(',')"
+          - paths.results[0].stat.mode == '2775'
+          - paths.results[1].stat.mode == '2775'
+          - paths.results[2].stat.exists
+          - libraries.json.libraries | map(attribute='name') | sort == ['Audiobooks', 'Podcasts']
+
+    # The default /data is no mount point in this container.
+    - name: Run the role with its default mount check
+      block:
+        - name: Include the role
+          ansible.builtin.include_role:
+            name: audiobookshelf
+        - name: Report the missing refusal
+          ansible.builtin.set_fact:
+            refused: false
+      rescue:
+        - name: Record where the role stopped
+          ansible.builtin.set_fact:
+            refused: "{{ ansible_failed_task.name is search('Refuse to install without the required mount') }}"
+
+    - name: Assert that the role refused to install
+      ansible.builtin.assert:
+        that: refused | bool

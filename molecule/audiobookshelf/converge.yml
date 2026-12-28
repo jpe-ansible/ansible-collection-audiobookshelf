@@ -1,0 +1,12 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    audiobookshelf_required_mount: ""
+    audiobookshelf_root_password: molecule-only
+
+  roles:
+    - role: audiobookshelf

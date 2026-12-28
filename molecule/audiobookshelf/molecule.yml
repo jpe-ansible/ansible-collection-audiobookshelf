@@ -1,0 +1,40 @@
+---
+# One privileged systemd container installs the pinned package, starts the service and creates the first user and the
+# libraries through its API. Needs outbound access to the package repository.
+platforms:
+  - name: audiobookshelf-test${CI_INSTANCE_SUFFIX}
+    image: mirror.gcr.io/geerlingguy/docker-debian12-ansible:latest
+    # The package exists for amd64 only.
+    platform: linux/amd64
+    privileged: true
+    command: ""
+    pre_build_image: true
+    tmpfs:
+      - /run
+      - /tmp
+      - /run/lock
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    cgroupns_mode: host
+
+provisioner:
+  config_options:
+    defaults:
+      interpreter_python: auto_silent
+      roles_path: ${MOLECULE_PROJECT_DIRECTORY}/roles
+
+scenario:
+  name: audiobookshelf
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - verify
+    - cleanup
+    - destroy

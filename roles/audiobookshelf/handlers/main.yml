@@ -1,0 +1,6 @@
+---
+- name: Restart Audiobookshelf
+  ansible.builtin.systemd:
+    name: audiobookshelf.service
+    state: restarted
+    daemon_reload: true
