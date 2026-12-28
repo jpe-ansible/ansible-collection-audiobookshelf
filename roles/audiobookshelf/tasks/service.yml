@@ -1,0 +1,73 @@
+---
+- name: Install the pinned Audiobookshelf package
+  ansible.builtin.apt:
+    name: "{{ audiobookshelf_package }}={{ audiobookshelf_version }}"
+    state: present
+    update_cache: true
+
+- name: Ensure the Audiobookshelf service user belongs to the media group
+  ansible.builtin.user:
+    name: "{{ audiobookshelf_user }}"
+    groups: "{{ audiobookshelf_media_group }}"
+    append: true
+    state: present
+    system: true
+    create_home: false
+  notify: Restart Audiobookshelf
+
+- name: Ensure the local Audiobookshelf data directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ audiobookshelf_user }}"
+    group: "{{ audiobookshelf_user }}"
+    mode: "0750"
+  loop:
+    - "{{ audiobookshelf_data_dir }}"
+    - "{{ audiobookshelf_config_dir }}"
+    - "{{ audiobookshelf_metadata_dir }}"
+
+- name: Configure Audiobookshelf
+  ansible.builtin.template:
+    src: audiobookshelf.default.j2
+    dest: /etc/default/audiobookshelf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Audiobookshelf
+
+# Setgid and group write let new downloads inherit the media group. The owner stays as it is: on a bind mount in an
+# unprivileged container it is not mapped and can't be changed.
+- name: Ensure the Audiobookshelf media library directories exist
+  ansible.builtin.file:
+    path: "{{ audiobookshelf_media_dir }}/{{ item }}"
+    state: directory
+    mode: "2775"
+  loop: "{{ audiobookshelf_library_dirs }}"
+
+- name: Enable and start Audiobookshelf
+  ansible.builtin.systemd:
+    name: audiobookshelf.service
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Apply pending Audiobookshelf configuration restart
+  ansible.builtin.meta: flush_handlers
+
+- name: Check Audiobookshelf health
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/healthcheck"
+    use_proxy: false
+  register: audiobookshelf_healthcheck
+  changed_when: false
+  retries: 12
+  delay: 5
+  until: audiobookshelf_healthcheck.status | default(0) == 200
+  when: not ansible_check_mode
+
+- name: Configure the root user and the libraries
+  ansible.builtin.include_tasks: onboarding.yml
+  when:
+    - not ansible_check_mode
+    - audiobookshelf_root_password | length > 0

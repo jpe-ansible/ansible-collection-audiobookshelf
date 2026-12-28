@@ -1,0 +1,79 @@
+---
+# Audiobookshelf's API docs describe /status and /init; checking isInit before
+# POST /init makes root-user creation idempotent. The API reference itself is
+# marked unmaintained, so the optional UI fallback is documented in README.md.
+- name: Read Audiobookshelf initialization status
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/status"
+    method: GET
+    status_code: 200
+    return_content: true
+    use_proxy: false
+  register: audiobookshelf_status
+  changed_when: false
+
+- name: Create the Audiobookshelf root user on first run
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/init"
+    method: POST
+    body_format: json
+    body:
+      newRoot:
+        username: "{{ audiobookshelf_root_username }}"
+        password: "{{ audiobookshelf_root_password }}"
+    status_code: 200
+    return_content: true
+    use_proxy: false
+  no_log: true
+  when: not (audiobookshelf_status.json.isInit | bool)
+
+- name: Log in to Audiobookshelf for library reconciliation
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/login"
+    method: POST
+    body_format: json
+    body:
+      username: "{{ audiobookshelf_root_username }}"
+      password: "{{ audiobookshelf_root_password }}"
+    status_code: 200
+    return_content: true
+    use_proxy: false
+  register: audiobookshelf_login
+  changed_when: false
+  no_log: true
+
+- name: Read Audiobookshelf libraries
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/api/libraries"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ audiobookshelf_login.json.user.accessToken }}"
+    status_code: 200
+    return_content: true
+    use_proxy: false
+  register: audiobookshelf_existing_libraries
+  changed_when: false
+  no_log: true
+
+- name: Create missing Audiobookshelf libraries
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ audiobookshelf_web_port }}/api/libraries"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ audiobookshelf_login.json.user.accessToken }}"
+    body_format: json
+    body:
+      name: "{{ item.name }}"
+      folders:
+        - fullPath: "{{ item.path }}"
+      mediaType: "{{ item.media_type }}"
+    status_code: 200
+    return_content: true
+    use_proxy: false
+  loop: "{{ audiobookshelf_libraries }}"
+  no_log: true
+  when: >-
+    (audiobookshelf_existing_libraries.json.libraries
+      | selectattr('name', 'equalto', item.name)
+      | list
+      | length) == 0

@@ -1,0 +1,90 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure the Audiobookshelf service.
+    options:
+      audiobookshelf_user:
+        type: str
+        default: audiobookshelf
+        description: Service user that the package creates.
+      audiobookshelf_media_group:
+        type: str
+        default: media
+        description: Group that shares the media folders. The service user joins it.
+      audiobookshelf_media_group_gid:
+        type: int
+        default: 13000
+        description: Group id of the media group.
+      audiobookshelf_media_dir:
+        type: path
+        default: /data/media
+        description: Folder that holds the library folders.
+      audiobookshelf_library_dirs:
+        type: list
+        elements: str
+        default: [audiobooks, podcasts]
+        description: Library folders to create below the media folder.
+      audiobookshelf_required_mount:
+        type: str
+        default: /data
+        description: Path that must be a mount point before the install. An empty string switches the check off.
+      audiobookshelf_data_dir:
+        type: path
+        default: /var/lib/audiobookshelf
+        description: Local folder for configuration and metadata.
+      audiobookshelf_config_dir:
+        type: path
+        description: Folder with the SQLite database. Defaults to C(config) in the data folder.
+      audiobookshelf_metadata_dir:
+        type: path
+        description: Metadata folder. Defaults to C(metadata) in the data folder.
+      audiobookshelf_web_port:
+        type: int
+        default: 13378
+        description: Port of the web interface.
+      audiobookshelf_apt_key_url:
+        type: str
+        default: https://advplyr.github.io/audiobookshelf-ppa/KEY.gpg
+        description: URL of the signing key of the package repository.
+      audiobookshelf_apt_keyring_path:
+        type: path
+        default: /etc/apt/keyrings/audiobookshelf.asc
+        description: File that holds the signing key.
+      audiobookshelf_apt_repo:
+        type: str
+        description: The apt source line. Defaults to the official repository.
+      audiobookshelf_package:
+        type: str
+        default: audiobookshelf
+        description: Package name.
+      audiobookshelf_version:
+        type: str
+        description: Package version to install.
+      audiobookshelf_root_username:
+        type: str
+        default: root
+        description: Name of the first user.
+      audiobookshelf_root_password:
+        type: str
+        default: ""
+        description: >-
+          Password of the first user. When it is set, the role creates the user on a new server and adds missing
+          libraries. It never changes the password of an existing user.
+      audiobookshelf_libraries:
+        type: list
+        elements: dict
+        description: Libraries to create when a password is set.
+        options:
+          name:
+            type: str
+            required: true
+            description: Library name.
+          path:
+            type: path
+            required: true
+            description: Folder of the library.
+          media_type:
+            type: str
+            required: true
+            choices: [book, podcast]
+            description: Kind of library.

@@ -1,0 +1,38 @@
+---
+audiobookshelf_user: audiobookshelf
+audiobookshelf_media_group: media
+audiobookshelf_media_group_gid: 13000
+audiobookshelf_media_dir: /data/media
+audiobookshelf_library_dirs:
+  - audiobooks
+  - podcasts
+
+# The role stops before the install when this path is not a mount point, so the service never writes into the
+# empty folder below a missing mount. An empty string switches the check off.
+audiobookshelf_required_mount: /data
+
+# The SQLite database lives in the config directory. Keep both directories on a local filesystem.
+audiobookshelf_data_dir: /var/lib/audiobookshelf
+audiobookshelf_config_dir: "{{ audiobookshelf_data_dir }}/config"
+audiobookshelf_metadata_dir: "{{ audiobookshelf_data_dir }}/metadata"
+audiobookshelf_web_port: 13378
+
+audiobookshelf_apt_key_url: https://advplyr.github.io/audiobookshelf-ppa/KEY.gpg
+audiobookshelf_apt_keyring_path: /etc/apt/keyrings/audiobookshelf.asc
+audiobookshelf_apt_repo: >-
+  deb [arch=amd64 signed-by={{ audiobookshelf_apt_keyring_path }}]
+  https://advplyr.github.io/audiobookshelf-ppa ./
+audiobookshelf_package: audiobookshelf
+# renovate: datasource=github-releases depName=advplyr/audiobookshelf versioning=semver
+audiobookshelf_version: "3.0.1"
+
+# The role creates the root user and the libraries only when a password is set.
+audiobookshelf_root_username: root
+audiobookshelf_root_password: ""
+audiobookshelf_libraries:
+  - name: Audiobooks
+    path: "{{ audiobookshelf_media_dir }}/audiobooks"
+    media_type: book
+  - name: Podcasts
+    path: "{{ audiobookshelf_media_dir }}/podcasts"
+    media_type: podcast

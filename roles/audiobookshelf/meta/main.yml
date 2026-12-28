@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  author: jpe-ansible
+  description: Audiobookshelf audiobook and podcast server as a native Debian service.
+  license: Apache-2.0
+  min_ansible_version: "2.21"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+  galaxy_tags:
+    - audiobookshelf
+    - audiobooks
+    - podcasts
+dependencies: []

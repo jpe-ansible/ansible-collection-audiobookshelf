@@ -1,0 +1,21 @@
+---
+- name: Prepare
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Wait for container to be ready
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+
+    - name: Wait for the instance to finish booting
+      ansible.builtin.include_tasks: ../resources/tasks/wait_for_boot.yml
+
+    - name: Point apt at a package cache when one is declared
+      ansible.builtin.include_tasks: ../resources/tasks/apt_proxy.yml
+
+    # The image has no package lists, and the check run does not fetch them.
+    - name: Fetch the package lists
+      ansible.builtin.apt:
+        update_cache: true
