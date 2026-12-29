@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - audiobookshelf - create library folders with the media group; existing folders keep their group.
