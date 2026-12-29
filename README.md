@@ -2,11 +2,13 @@
 
 Ansible collection that installs and configures the Audiobookshelf audiobook and podcast server as a native service.
 
-## Roles
+## Supported systems
 
-| Role | Purpose |
-| --- | --- |
-| jacobpevans.audiobookshelf.audiobookshelf | Installs and configures Audiobookshelf as a native service. |
+| Role | Purpose | Systems |
+| --- | --- | --- |
+| [audiobookshelf](roles/audiobookshelf/README.md) | Installs and configures Audiobookshelf as a native service. | Debian 12, Debian 13 |
+
+The audiobookshelf role uses amd64 packages.
 
 ## Install
 
@@ -53,6 +55,6 @@ molecule test -s audiobookshelf
 - Releases follow semantic versioning; see [CHANGELOG.md](CHANGELOG.md) for release history.
 - See the [Ansible collection contributor guide](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/index.html).
 
-## Licence
+## License
 
 Apache-2.0

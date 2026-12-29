@@ -45,3 +45,6 @@ build_ignore:
   - tests
   - docs
   - .config
+  - .gitignore
+  - VERSION
+  - requirements*
