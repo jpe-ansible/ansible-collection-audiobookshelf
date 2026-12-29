@@ -8,6 +8,8 @@ Ansible collection that installs and configures the Audiobookshelf audiobook and
 | --- | --- | --- |
 | [audiobookshelf](roles/audiobookshelf/README.md) | Installs and configures Audiobookshelf as a native service. | Debian 12, Debian 13 |
 
+Systems are those that the role metadata declares or a Molecule scenario runs.
+
 The audiobookshelf role uses amd64 packages.
 
 ## Install
