@@ -39,11 +39,7 @@
 # Setgid and group write let new downloads inherit the media group. The owner stays as it is: on a bind mount in an
 # unprivileged container it is not mapped and can't be changed.
 - name: Ensure the Audiobookshelf media library directories exist
-  ansible.builtin.file:
-    path: "{{ audiobookshelf_media_dir }}/{{ item }}"
-    state: directory
-    mode: "2775"
-  loop: "{{ audiobookshelf_library_dirs }}"
+  ansible.builtin.include_tasks: media_directories.yml
 
 - name: Enable and start Audiobookshelf
   ansible.builtin.systemd:

@@ -1,0 +1,4 @@
+---
+bugfixes:
+  - Create missing library folders with the configured media group while preserving existing folder attributes.
+  - Limit the Molecule boot readiness wait to 180 seconds.

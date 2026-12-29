@@ -7,7 +7,7 @@
 # that can safely run before the boot has settled; --wait blocks until it
 # has. A degraded result is not this task's concern.
 - name: Wait for the instance to finish booting
-  ansible.builtin.raw: systemctl is-system-running --wait
+  ansible.builtin.raw: timeout 180 systemctl is-system-running --wait
   register: _molecule_boot
   changed_when: false
-  failed_when: false
+  failed_when: _molecule_boot.rc not in [0, 1]
