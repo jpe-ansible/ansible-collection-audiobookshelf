@@ -36,10 +36,23 @@
     mode: "0644"
   notify: Restart Audiobookshelf
 
-# Setgid and group write let new downloads inherit the media group. The owner stays as it is: on a bind mount in an
-# unprivileged container it is not mapped and can't be changed.
+- name: Inspect the Audiobookshelf media library directories
+  ansible.builtin.stat:
+    path: "{{ audiobookshelf_media_dir }}/{{ item }}"
+  loop: "{{ audiobookshelf_library_dirs }}"
+  register: audiobookshelf_library_dir_stats
+
+# Setgid and group write let new downloads inherit the media group. An existing directory keeps its owner
+# and group: on a bind mount in an unprivileged container they may not be mapped and can't be changed.
 - name: Ensure the Audiobookshelf media library directories exist
-  ansible.builtin.include_tasks: media_directories.yml
+  ansible.builtin.file:
+    path: "{{ audiobookshelf_media_dir }}/{{ item.item }}"
+    state: directory
+    group: "{{ item.stat.exists | ternary(omit, audiobookshelf_media_group) }}"
+    mode: "2775"
+  loop: "{{ audiobookshelf_library_dir_stats.results }}"
+  loop_control:
+    label: "{{ item.item }}"
 
 - name: Enable and start Audiobookshelf
   ansible.builtin.systemd:

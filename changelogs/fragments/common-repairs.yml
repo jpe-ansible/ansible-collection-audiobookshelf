@@ -1,4 +1,3 @@
 ---
 bugfixes:
-  - Create missing library folders with the configured media group while preserving existing folder attributes.
-  - Limit the Molecule boot readiness wait to 180 seconds.
+  - audiobookshelf - create library folders with the media group; existing folders keep their group.

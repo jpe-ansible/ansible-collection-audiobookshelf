@@ -19,3 +19,11 @@
     - name: Fetch the package lists
       ansible.builtin.apt:
         update_cache: true
+
+    # The role sets the media group only on library folders that it creates.
+    - name: Create one library folder before the role runs
+      ansible.builtin.file:
+        path: /data/media/podcasts
+        state: directory
+        group: root
+        mode: "2775"
